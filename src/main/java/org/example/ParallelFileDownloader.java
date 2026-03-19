@@ -158,8 +158,7 @@ public class ParallelFileDownloader {
 
                         while ((bytesRead = is.read(buffer)) != -1) {
                             var byteBuffer = ByteBuffer.wrap(buffer, 0, bytesRead);
-                            fileChannel.write(byteBuffer, currentPosition);
-                            currentPosition += bytesRead;
+                            currentPosition = writeFully(fileChannel, byteBuffer, currentPosition);
                         }
                     } catch (IOException e) {
                         throw new DownloadException("Failed to write chunk to disk", e);
@@ -252,6 +251,18 @@ public class ParallelFileDownloader {
         if (statusCode != 200 && statusCode != 206) {
             throw new DownloadException("Unexpected status: " + statusCode);
         }
+    }
+
+    static long writeFully(FileChannel fileChannel, ByteBuffer byteBuffer, long position) throws IOException {
+        long currentPosition = position;
+        while (byteBuffer.hasRemaining()) {
+            int written = fileChannel.write(byteBuffer, currentPosition);
+            if (written <= 0) {
+                throw new IOException("Failed to make forward progress while writing to disk");
+            }
+            currentPosition += written;
+        }
+        return currentPosition;
     }
 
     record ChunkRange(long start, long end) {

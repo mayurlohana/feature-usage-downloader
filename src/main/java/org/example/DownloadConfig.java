@@ -10,5 +10,8 @@ public record DownloadConfig(int numConnections, Duration timeout) {
         if (numConnections < 1) {
             throw new IllegalArgumentException("Number of connections must be at least 1");
         }
+        if (timeout == null || timeout.isZero() || timeout.isNegative()) {
+            throw new IllegalArgumentException("Timeout must be a positive duration");
+        }
     }
 }

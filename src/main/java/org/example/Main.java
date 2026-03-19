@@ -2,8 +2,12 @@ package org.example;
 
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class Main {
+    private static final Logger LOGGER = Logger.getLogger(Main.class.getName());
+
     public static void main(String[] args) {
         if (args.length < 2) {
             System.out.println("Usage: java -jar downloader.jar <URL> <DestinationFile>");
@@ -21,8 +25,8 @@ public class Main {
         try {
             downloader.download(url, destination);
         } catch (Exception e) {
-            System.err.println("Error: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Download failed: " + e.getMessage(), e);
+            System.exit(1);
         }
     }
 }
